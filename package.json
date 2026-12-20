@@ -1,0 +1,21 @@
+{
+  "name": "kasir-sumber-rezeki",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplikasi POS offline-first Toko Sumber Rezeki (Capacitor Android + Vanilla JS)",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "node test/core.test.mjs",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

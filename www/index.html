@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self';">
+  <meta name="theme-color" content="#1E4D7B">
+  <title>Kasir — Toko Sumber Rezeki</title>
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/pages.css">
+  <link rel="stylesheet" href="./css/receipt.css">
+</head>
+<body>
+  <!-- LOGIN GATE -->
+  <section id="loginScreen" class="login-screen" aria-label="Masuk ke aplikasi kasir"></section>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="app-shell" hidden>
+    <nav id="sidebar" class="sidebar" aria-label="Menu utama"></nav>
+
+    <div class="main-wrap">
+      <header id="topbar" class="topbar"></header>
+      <main id="pageHost" class="page-host" tabindex="-1"></main>
+      <nav id="bottomNav" class="bottom-nav" aria-label="Navigasi bawah"></nav>
+    </div>
+  </div>
+
+  <!-- TOAST & PRINT TARGET -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+  <div id="printFrame" class="print-root" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

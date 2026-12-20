@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Kasir - Toko Sumber Rezeki</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #F4F7F9;
+      --bg-card: #FFFFFF;
+      --text-main: #1F2937;
+      --text-muted: #6B7280;
+      --primary: #154785; /* Dark blue from Figma */
+      --primary-light: #EBF3FA; /* Active sidebar item bg */
+      --border: #E5E7EB;
+      --danger: #DC2626;
+      --danger-light: #FEF2F2;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); height: 100vh; display: flex; overflow: hidden; }
+    
+    /* ICONS */
+    .icon { width: 20px; height: 20px; stroke-width: 2; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    
+    /* --- LEFT SIDEBAR --- */
+    .app-sidebar { width: 240px; background: var(--bg-card); display: flex; flex-direction: column; padding: 24px 20px; z-index: 10; border-right: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px; }
+    .brand-logo { display: flex; align-items: center; gap: 12px; }
+    .brand-logo .logo-circle { width: 40px; height: 40px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; }
+    .brand-logo .logo-circle svg { width: 22px; height: 22px; fill: currentColor; stroke: none; }
+    .brand-text h1 { font-size: 16px; font-weight: 700; color: var(--primary); }
+    .brand-text p { font-size: 11px; color: var(--text-muted); }
+    .brand-collapse { width: 24px; height: 24px; background: var(--bg-main); border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-muted); }
+    
+    .nav-list { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--radius-sm); color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 500; cursor: pointer; transition: 0.2s; }
+    .nav-item:hover { background: var(--bg-main); }
+    .nav-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+    .nav-item.active .icon { stroke: var(--primary); }
+    
+    .sidebar-bottom { display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .nav-item.logout { color: var(--danger); }
+    .nav-item.logout .icon { stroke: var(--danger); }
+    .nav-item.toggle-mode { justify-content: space-between; }
+    
+    /* --- MAIN CONTENT --- */
+    .app-content { flex: 1; display: flex; flex-direction: column; position: relative; }
+    
+    /* TOP HEADER */
+    .top-header { height: 80px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; background: var(--bg-main); }
+    .header-title h2 { font-size: 20px; font-weight: 700; }
+    .header-title p { font-size: 13px; color: var(--text-muted); }
+    .header-profile { display: flex; align-items: center; gap: 20px; }
+    .notification-btn { width: 40px; height: 40px; background: var(--bg-card); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); cursor: pointer; border: 1px solid var(--border); box-shadow: var(--shadow); position: relative; }
+    .time-badge { display: flex; flex-direction: column; background: var(--bg-card); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+    .time-badge .lbl { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+    .time-badge .val { font-size: 12px; font-weight: 700; }
+    .user-profile { display: flex; align-items: center; gap: 10px; background: var(--bg-card); padding: 6px 16px 6px 6px; border-radius: 30px; border: 1px solid var(--border); box-shadow: var(--shadow); cursor: pointer; }
+    .user-profile img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+    .user-profile .name { font-size: 13px; font-weight: 600; }
+    .user-profile .role { font-size: 11px; color: var(--text-muted); }
+    
+    /* CATALOG SECTION */
+    .catalog-area { flex: 1; padding: 0 32px 32px 32px; display: flex; flex-direction: column; overflow: hidden; }
+    .search-bar { position: relative; margin-bottom: 20px; }
+    .search-bar .icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+    .search-bar input { width: 100%; height: 50px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding-left: 48px; font-size: 14px; outline: none; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+    .search-bar input:focus { border-color: var(--primary); }
+    
+    .category-tabs { display: flex; gap: 12px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 4px; }
+    .cat-btn { padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted); transition: 0.2s; white-space: nowrap; }
+    .cat-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    
+    .product-grid-container { flex: 1; overflow-y: auto; padding-right: 4px; }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; padding-bottom: 20px; }
+    
+    .product-card { background: var(--bg-card); border-radius: var(--radius-md); padding: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; cursor: pointer; transition: 0.2s; position: relative; }
+    .product-card:hover { border-color: var(--primary); box-shadow: var(--shadow); }
+    .product-img-wrapper { width: 100%; height: 130px; border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 12px; position: relative; background: #E5E7EB; }
+    .product-img-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+    .badge-cat { position: absolute; top: 8px; right: 8px; background: rgba(21, 71, 133, 0.7); color: white; padding: 4px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; backdrop-filter: blur(4px); }
+    .product-title { font-size: 14px; font-weight: 700; line-height: 1.3; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 36px; }
+    .product-sku { font-size: 11px; color: var(--text-muted); margin-bottom: 12px; }
+    .product-footer { display: flex; justify-content: space-between; align-items: flex-end; }
+    .product-price { font-size: 15px; font-weight: 700; color: var(--primary); }
+    .product-stock { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .btn-add { width: 32px; height: 32px; background: var(--primary); border-radius: 6px; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; border: none; cursor: pointer; }
+    
+    /* --- RIGHT SIDEBAR (CART) --- */
+    .cart-sidebar { width: 380px; background: var(--bg-card); border-left: 1px solid var(--border); display: flex; flex-direction: column; }
+    
+    .cart-header { padding: 24px; display: flex; align-items: center; justify-content: space-between; }
+    .cart-header h3 { font-size: 16px; font-weight: 700; }
+    .cart-count { background: var(--primary-light); color: var(--primary); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+    
+    .cart-items { flex: 1; overflow-y: auto; padding: 0 24px; display: flex; flex-direction: column; gap: 16px; }
+    
+    .cart-item { display: flex; flex-direction: column; background: var(--bg-main); padding: 16px; border-radius: var(--radius-md); }
+    .cart-item-title { font-size: 13px; font-weight: 700; line-height: 1.4; margin-bottom: 6px; padding-right: 20px; }
+    .cart-item-mid { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .cart-item-price-calc { font-size: 12px; color: var(--text-muted); }
+    .qty-control { display: flex; align-items: center; gap: 12px; }
+    .qty-btn { background: none; border: none; font-size: 16px; color: var(--text-muted); cursor: pointer; }
+    .qty-val { font-size: 14px; font-weight: 700; width: 20px; text-align: center; }
+    .cart-item-bot { display: flex; justify-content: space-between; align-items: center; }
+    .cart-item-total { font-size: 14px; font-weight: 700; color: var(--primary); }
+    .btn-delete-item { color: var(--danger); background: none; border: none; cursor: pointer; }
+    .btn-delete-item .icon { width: 16px; height: 16px; }
+    
+    .cart-summary { padding: 20px 24px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 12px; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .summary-row.bold { font-weight: 700; font-size: 14px; }
+    .summary-val { font-weight: 600; }
+    
+    .discount-group { display: flex; align-items: center; gap: 8px; }
+    .discount-select { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 4px; font-size: 12px; outline: none; }
+    .discount-input { width: 60px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px; font-size: 12px; outline: none; text-align: right; }
+    
+    .ppn-toggle { position: relative; width: 36px; height: 20px; background: var(--primary); border-radius: 20px; cursor: pointer; }
+    .ppn-toggle::after { content: ''; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; background: white; border-radius: 50%; transition: 0.2s; }
+    .ppn-toggle.off { background: var(--border); }
+    .ppn-toggle.off::after { right: 18px; }
+    
+    .total-row { padding: 16px 24px; display: flex; flex-direction: column; gap: 8px; border-top: 1px dashed var(--border); }
+    .total-lbl { font-size: 12px; color: var(--text-muted); }
+    .total-amount { font-size: 24px; font-weight: 700; color: var(--primary); }
+    
+    .payment-methods { padding: 0 24px 20px 24px; }
+    .pm-lbl { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+    .pm-segmented { display: flex; background: var(--bg-main); padding: 4px; border-radius: 8px; gap: 4px; }
+    .pm-btn { flex: 1; padding: 8px 0; border: none; background: none; font-size: 12px; font-weight: 600; color: var(--text-muted); border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .pm-btn.active { background: var(--bg-card); color: var(--primary); box-shadow: var(--shadow); }
+    .pm-btn .icon { width: 16px; height: 16px; }
+    
+    .cart-actions { padding: 0 24px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
+    .btn-pay { background: var(--primary); color: white; border: none; padding: 14px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .btn-pay:hover { background: #0F3566; }
+    .btn-clear { background: var(--danger-light); color: var(--danger); border: 1px solid #FECACA; padding: 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-clear:hover { background: #FEE2E2; }
+    
+    /* --- MODALS --- */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); backdrop-filter: blur(2px); z-index: 9999; display: none; align-items: center; justify-content: center; }
+    .modal-card { background: var(--bg-card); width: 100%; max-width: 500px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+    .modal-header { padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .modal-header h3 { font-size: 16px; font-weight: 700; }
+    .btn-close-modal { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); }
+    
+    .modal-body { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+    .modal-text { font-size: 13px; color: var(--text-muted); }
+    
+    .pay-total-box { display: flex; justify-content: space-between; align-items: center; background: var(--primary-light); padding: 16px; border-radius: var(--radius-sm); }
+    .pay-total-box .lbl { font-size: 13px; color: var(--text-muted); }
+    .pay-total-box .val { font-size: 20px; font-weight: 700; color: var(--primary); }
+    
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-label { font-size: 13px; font-weight: 600; color: var(--text-main); }
+    .form-input { padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 15px; font-weight: 600; outline: none; }
+    .form-input:focus { border-color: var(--primary); }
+    
+    .quick-cash { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .btn-quick { padding: 10px 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+    
+    .modal-actions { display: flex; gap: 12px; }
+    .btn-save-print { flex: 1; background: var(--primary); color: white; border: none; padding: 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-save-only { flex: 1; background: var(--bg-card); color: var(--primary); border: 1px solid var(--primary); padding: 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; }
+    
+    /* TOAST */
+    .toast { position: fixed; top: 80px; right: 380px; background: var(--primary-light); color: var(--primary); padding: 12px 20px; border-radius: var(--radius-sm); border: 1px solid var(--primary); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow); z-index: 100; transform: translateY(-20px); opacity: 0; transition: 0.3s; pointer-events: none; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast .icon { width: 16px; height: 16px; }
+
+  </style>
+</head>
+<body>
+
+  <!-- LEFT SIDEBAR -->
+  <nav class="app-sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="logo-circle">
+          <svg viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.29 5.17c-.29.66.2 1.41.92 1.41H19M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm7 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Pos System</h1>
+          <p>Sistem kasir</p>
+        </div>
+      </div>
+      <div class="brand-collapse">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </div>
+    </div>
+    
+    <div class="nav-list">
+      <a href="#" class="nav-item active">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+        Kasir
+      </a>
+      <a href="#" class="nav-item">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+        Barang & Stok
+      </a>
+      <a href="#" class="nav-item">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        Riwayat Transaksi
+      </a>
+      <a href="#" class="nav-item">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        Laporan
+      </a>
+      <a href="#" class="nav-item">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+        Pengeluaran
+      </a>
+      <a href="#" class="nav-item">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        Pengaturan
+      </a>
+    </div>
+    
+    <div class="sidebar-bottom">
+      <a href="#" class="nav-item toggle-mode">
+        <span style="display: flex; gap: 12px;"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg> Mode Tampilan</span>
+        <div style="background: var(--bg-main); width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;"><svg class="icon" viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></div>
+      </a>
+      <a href="#" class="nav-item logout">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Keluar
+      </a>
+    </div>
+  </nav>
+
+  <!-- MAIN AREA -->
+  <main class="app-content">
+    <header class="top-header">
+      <div class="header-title">
+        <h2>Kasir</h2>
+        <p>Toko Sumber Rezeki</p>
+      </div>
+      <div class="header-profile">
+        <div class="notification-btn">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </div>
+        <div class="time-badge">
+          <span class="lbl">Waktu</span>
+          <span class="val" id="clockVal">15:07:14 WIB</span>
+        </div>
+        <div class="user-profile">
+          <img src="https://ui-avatars.com/api/?name=Akbar+Hidayat&background=random" alt="User">
+          <div>
+            <div class="name">Akbar Hidayat</div>
+            <div class="role">Kasir</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="catalog-area">
+      <div class="search-bar">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="searchInput" placeholder="Cari produk (F2)" autocomplete="off">
+      </div>
+      <div class="category-tabs" id="categoryTabs">
+        <!-- Generated by JS -->
+      </div>
+      <div class="product-grid-container">
+        <div class="product-grid" id="productGrid">
+          <!-- Generated by JS -->
+        </div>
+      </div>
+    </section>
+    
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+      Produk berhasil ditambahkan
+    </div>
+  </main>
+
+  <!-- RIGHT SIDEBAR (CART) -->
+  <aside class="cart-sidebar">
+    <div class="cart-header">
+      <h3>Ringkasan Pembayaran</h3>
+      <span class="cart-count" id="cartCount">0 Item</span>
+    </div>
+    
+    <div class="cart-items" id="cartItems">
+      <!-- Generated by JS -->
+      <div style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); opacity: 0.5;">
+        <svg class="icon" viewBox="0 0 24 24" style="width: 48px; height: 48px; margin-bottom: 16px;"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+        <p>Keranjang masih kosong</p>
+      </div>
+    </div>
+    
+    <div class="cart-summary">
+      <div class="summary-row">
+        <span>Sub total</span>
+        <span class="summary-val" id="subtotalLabel">Rp 0</span>
+      </div>
+      <div class="summary-row">
+        <span>Diskon (F7)</span>
+        <div class="discount-group">
+          <select class="discount-select" id="discType">
+            <option value="%">%</option>
+            <option value="Rp">Rp</option>
+          </select>
+          <input type="number" class="discount-input" id="discInput" value="0">
+        </div>
+      </div>
+      <div class="summary-row">
+        <span>PPN 11%</span>
+        <span class="summary-val" id="ppnLabel">Rp 0</span>
+      </div>
+      <div class="ppn-toggle" id="ppnToggle"></div>
+    </div>
+    
+    <div class="total-row">
+      <span class="total-lbl">Total pembayaran</span>
+      <span class="total-amount" id="totalLabel">Rp 0</span>
+    </div>
+    
+    <div class="payment-methods">
+      <div class="pm-lbl">Metode pembayaran:</div>
+      <div class="pm-segmented">
+        <button class="pm-btn active" onclick="selectPaymentMethod('Tunai', this)">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg> Tunai
+        </button>
+        <button class="pm-btn" onclick="selectPaymentMethod('QRIS', this)">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg> QRIS
+        </button>
+        <button class="pm-btn" onclick="selectPaymentMethod('Debit', this)">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> Debit
+        </button>
+      </div>
+    </div>
+    
+    <div class="cart-actions">
+      <button class="btn-pay" id="btnPay" onclick="openPaymentModal()">Bayar (F9)</button>
+      <button class="btn-clear" onclick="clearCart()">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg> Hapus keranjang
+      </button>
+    </div>
+  </aside>
+
+  <!-- PAYMENT MODAL -->
+  <div class="modal-overlay" id="paymentModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Pembayaran</h3>
+        <button class="btn-close-modal" onclick="closePaymentModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-text">Silakan pilih metode pembayaran dan masukkan jumlah yang dibayarkan</p>
+        
+        <div class="pay-total-box">
+          <span class="lbl">Total yang harus dibayar:</span>
+          <span class="val" id="modalTotalLabel">Rp 37.740</span>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Metode pembayaran</label>
+          <div class="pm-segmented" style="border: 1px solid var(--border); padding: 2px;">
+            <button class="pm-btn active" id="modalPmTunai" onclick="selectModalPaymentMethod('Tunai')">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg> Tunai
+            </button>
+            <button class="pm-btn" id="modalPmQris" onclick="selectModalPaymentMethod('QRIS')">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg> QRIS
+            </button>
+            <button class="pm-btn" id="modalPmDebit" onclick="selectModalPaymentMethod('Debit')">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> Debit
+            </button>
+          </div>
+        </div>
+        
+        <div class="form-group" id="cashAmountGroup">
+          <label class="form-label">Jumlah bayar</label>
+          <input type="text" class="form-input" id="cashInput" placeholder="Rp 0">
+          <div class="quick-cash">
+            <button class="btn-quick" onclick="setCash(50000)">Rp 50.000</button>
+            <button class="btn-quick" onclick="setCash(100000)">Rp 100.000</button>
+            <button class="btn-quick" onclick="setCash(150000)">Rp 150.000</button>
+            <button class="btn-quick" onclick="setCash(200000)">Rp 200.000</button>
+          </div>
+        </div>
+        
+        <div class="modal-actions">
+          <button class="btn-save-print" onclick="submitTransaction(true)">
+            <svg class="icon" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 4px;" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Simpan & Cetak resi
+          </button>
+          <button class="btn-save-only" onclick="submitTransaction(false)">Simpan tanpa cetak resi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- STATE ---
+    let menuItems = [];
+    let cart = [];
+    let currentCategory = 'Semua produk';
+    let isPpnActive = true;
+    let paymentMethod = 'Tunai';
+    
+    // Figma Mock Data based on screenshots
+    const mockMenu = [
+      { id: 'BRG-0S1', name: 'Mie Goreng Telur', category: 'Makanan', price: 12000, stock: 120, img: 'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=400&q=80' },
+      { id: 'BRG-0S2', name: 'Mie Goreng Telur + Sosis + Bakso', category: 'Makanan', price: 18000, stock: 33, img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=400&q=80' },
+      { id: 'BRG-0B3', name: 'Roti Bakar Madu Rasa', category: 'Makanan', price: 15000, stock: 32, img: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=400&q=80' },
+      { id: 'BRG-0A1', name: 'Martabak Manis Coklat', category: 'Makanan', price: 15000, stock: 3, img: 'https://images.unsplash.com/photo-1600289031464-74d374b64991?auto=format&fit=crop&w=400&q=80' },
+      { id: 'BRG-001', name: 'Air Mineral 600ml', category: 'Minuman', price: 5000, stock: 120, img: 'https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=400&q=80' },
+      { id: 'BRG-002', name: 'Es Teh Jumbo', category: 'Minuman', price: 8000, stock: 81, img: 'https://images.unsplash.com/photo-1499638673689-79a0b5115d87?auto=format&fit=crop&w=400&q=80' },
+      { id: 'BRG-003', name: 'Ocha 500ml', category: 'Minuman', price: 8000, stock: 32, img: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=400&q=80' },
+    ];
+
+    // --- UTILS ---
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num).toLocaleString('id-ID').replace(/,/g, '.');
+    }
+
+    // --- INITIALIZATION ---
+    function init() {
+      // Clock
+      setInterval(() => {
+        const d = new Date();
+        document.getElementById('clockVal').innerText = 
+          d.getHours().toString().padStart(2, '0') + ':' + 
+          d.getMinutes().toString().padStart(2, '0') + ':' + 
+          d.getSeconds().toString().padStart(2, '0') + ' WIB';
+      }, 1000);
+
+      // Load Data
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        // Adapt if you want to load from Apps Script, otherwise use mock for UI match
+        // For now, we use the Figma mock data to perfectly match the screens.
+        menuItems = mockMenu;
+      } else {
+        menuItems = mockMenu;
+      }
+
+      renderCategories();
+      renderMenu();
+      updateCartUI();
+
+      // Event Listeners
+      document.getElementById('searchInput').addEventListener('input', renderMenu);
+      document.getElementById('discInput').addEventListener('input', updateCartUI);
+      document.getElementById('discType').addEventListener('change', updateCartUI);
+      
+      document.getElementById('ppnToggle').addEventListener('click', function() {
+        isPpnActive = !isPpnActive;
+        this.classList.toggle('off', !isPpnActive);
+        updateCartUI();
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'F2') { e.preventDefault(); document.getElementById('searchInput').focus(); }
+        if (e.key === 'F7') { e.preventDefault(); document.getElementById('discInput').focus(); }
+        if (e.key === 'F9') { e.preventDefault(); openPaymentModal(); }
+      });
+      
+      // Add formatting to cash input in modal
+      document.getElementById('cashInput').addEventListener('input', function(e) {
+        let val = this.value.replace(/[^0-9]/g, '');
+        if(val) this.value = formatRupiah(val);
+        else this.value = '';
+      });
+    }
+
+    // --- RENDER LOGIC ---
+    function renderCategories() {
+      const cats = ['Semua produk', 'Makanan', 'Minuman', 'Lainnya'];
+      const html = cats.map(cat => 
+        `<button class="cat-btn ${cat === currentCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">${cat}</button>`
+      ).join('');
+      document.getElementById('categoryTabs').innerHTML = html;
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      renderCategories();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = menuItems.filter(item => {
+        const matchCat = currentCategory === 'Semua produk' || item.category === currentCategory;
+        const matchQ = item.name.toLowerCase().includes(q) || item.id.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('productGrid');
+      if(filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--text-muted);">Produk tidak ditemukan.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="product-card" onclick="addToCart('${item.id}')">
+          <div class="product-img-wrapper">
+            <span class="badge-cat">${item.category}</span>
+            <img src="${item.img}" alt="${item.name}">
+          </div>
+          <div class="product-title">${item.name}</div>
+          <div class="product-sku">${item.id}</div>
+          <div class="product-footer">
+            <div>
+              <div class="product-price">${formatRupiah(item.price)}</div>
+              <div class="product-stock">Stok: ${item.stock}</div>
+            </div>
+            <button class="btn-add">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- CART LOGIC ---
+    function addToCart(id) {
+      const item = menuItems.find(m => m.id === id);
+      if(!item) return;
+
+      const existing = cart.find(c => c.id === id);
+      if(existing) {
+        existing.qty++;
+      } else {
+        cart.push({ ...item, qty: 1 });
+      }
+      
+      showToast();
+      updateCartUI();
+    }
+
+    function updateQty(id, delta) {
+      const index = cart.findIndex(c => c.id === id);
+      if(index === -1) return;
+      
+      cart[index].qty += delta;
+      if(cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      updateCartUI();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(c => c.id !== id);
+      updateCartUI();
+    }
+
+    function clearCart() {
+      cart = [];
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const container = document.getElementById('cartItems');
+      const countLabel = document.getElementById('cartCount');
+      
+      const totalItems = cart.length; // distinct items matching Figma "2 Item"
+      countLabel.innerText = `${totalItems} Item`;
+
+      if(cart.length === 0) {
+        container.innerHTML = `
+          <div style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); opacity: 0.5;">
+            <svg class="icon" viewBox="0 0 24 24" style="width: 48px; height: 48px; margin-bottom: 16px;"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+            <p>Keranjang masih kosong</p>
+          </div>
+        `;
+        document.getElementById('subtotalLabel').innerText = 'Rp 0';
+        document.getElementById('ppnLabel').innerText = 'Rp 0';
+        document.getElementById('totalLabel').innerText = 'Rp 0';
+        document.getElementById('btnPay').disabled = true;
+        document.getElementById('btnPay').style.opacity = '0.5';
+        return;
+      }
+
+      document.getElementById('btnPay').disabled = false;
+      document.getElementById('btnPay').style.opacity = '1';
+
+      container.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div class="cart-item-title">${item.name}</div>
+          <div class="cart-item-mid">
+            <span class="cart-item-price-calc">${formatRupiah(item.price)} X ${item.qty}</span>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="updateQty('${item.id}', -1)">−</button>
+              <span class="qty-val">${item.qty}</span>
+              <button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+            </div>
+          </div>
+          <div class="cart-item-bot">
+            <span class="cart-item-total">${formatRupiah(item.price * item.qty)}</span>
+            <button class="btn-delete-item" onclick="removeFromCart('${item.id}')">
+              <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      calculateTotals();
+    }
+
+    function calculateTotals() {
+      const subtotal = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+      
+      let discVal = parseFloat(document.getElementById('discInput').value) || 0;
+      let discType = document.getElementById('discType').value;
+      let discount = 0;
+      
+      if(discType === '%') {
+        discount = subtotal * (discVal / 100);
+      } else {
+        discount = discVal;
+      }
+      
+      let afterDisc = subtotal - discount;
+      if (afterDisc < 0) afterDisc = 0;
+
+      let ppn = 0;
+      if (isPpnActive) {
+        ppn = afterDisc * 0.11;
+      }
+
+      const total = afterDisc + ppn;
+
+      document.getElementById('subtotalLabel').innerText = formatRupiah(subtotal);
+      document.getElementById('ppnLabel').innerText = formatRupiah(Math.round(ppn));
+      document.getElementById('totalLabel').innerText = formatRupiah(Math.round(total));
+      document.getElementById('modalTotalLabel').innerText = formatRupiah(Math.round(total));
+    }
+
+    function selectPaymentMethod(method, btnEl) {
+      paymentMethod = method;
+      document.querySelectorAll('.payment-methods .pm-btn').forEach(el => el.classList.remove('active'));
+      btnEl.classList.add('active');
+    }
+
+    function selectModalPaymentMethod(method) {
+      paymentMethod = method;
+      document.querySelectorAll('#paymentModal .pm-btn').forEach(el => el.classList.remove('active'));
+      
+      if(method === 'Tunai') document.getElementById('modalPmTunai').classList.add('active');
+      if(method === 'QRIS') document.getElementById('modalPmQris').classList.add('active');
+      if(method === 'Debit') document.getElementById('modalPmDebit').classList.add('active');
+
+      const cashGroup = document.getElementById('cashAmountGroup');
+      if(method !== 'Tunai') {
+        cashGroup.style.display = 'none';
+      } else {
+        cashGroup.style.display = 'flex';
+      }
+    }
+
+    function openPaymentModal() {
+      if(cart.length === 0) return;
+      document.getElementById('paymentModal').style.display = 'flex';
+      selectModalPaymentMethod(paymentMethod);
+      document.getElementById('cashInput').value = '';
+    }
+
+    function closePaymentModal() {
+      document.getElementById('paymentModal').style.display = 'none';
+    }
+
+    function setCash(amount) {
+      document.getElementById('cashInput').value = formatRupiah(amount);
+    }
+
+    function showToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    function submitTransaction(isPrint) {
+      // Mock submit to match Apps Script integration
+      const subtotal = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+      let discVal = parseFloat(document.getElementById('discInput').value) || 0;
+      let ppn = isPpnActive ? (subtotal * 0.11) : 0;
+      let total = subtotal + ppn;
+
+      const payload = {
+        customerName: "Pelanggan", // Kept from original logic
+        orderType: "Dine-in",
+        paymentMethod: paymentMethod,
+        totalAmount: Math.round(total),
+        paidAmount: Math.round(total), // Simplified
+        changeAmount: 0,
+        items: cart
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(function(res) {
+           closePaymentModal();
+           clearCart();
+           if(isPrint) alert('Mencetak struk...'); // Use browser print or similar
+        }).simpanTransaksi(payload);
+      } else {
+        // Local fallback
+        closePaymentModal();
+        clearCart();
+        if(isPrint) alert('Mencetak struk (Simulasi Local)...');
+      }
+    }
+
+    // Start
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

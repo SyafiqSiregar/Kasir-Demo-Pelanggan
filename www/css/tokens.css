@@ -1,0 +1,131 @@
+/* Self-hosted Plus Jakarta Sans (100% offline) */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../vendor/fonts/plus-jakarta-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../vendor/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+  60-30-10 Color System
+  Light: 60% Warm Soft Alabaster (#F6F5F2) · 30% Clean Card Surface (#FFFFFF) + Charcoal Ink (#1C2430) · 10% Calm Deep Blue (#1E4D7B)
+  Dark:  60% Soft Matte Charcoal (#16181D) · 30% Elevated Graphite (#1E2128) + Off-White Ink (#E6E8EC) · 10% Muted Steel Blue (#3B6EA5)
+*/
+:root {
+  color-scheme: light;
+
+  /* 60% Dominant Neutral Canvas */
+  --bg-canvas: #F6F5F2;
+  --bg-subtle: #ECEAE4;
+  --bg-hover: #E3E0D8;
+  --scrim: rgba(24, 28, 36, 0.52);
+
+  /* 30% Secondary Elevated Surface & Ink (>= 6:1 contrast) */
+  --bg-surface: #FFFFFF;
+  --text-main: #1C2430;
+  --text-muted: #525B6B;
+  --text-inverse: #FFFFFF;
+
+  /* 10% Accent (Primary CTA, active state, key totals only) */
+  --primary: #1E4D7B;
+  --primary-hover: #163B5E;
+  --primary-text: #1E4D7B;
+  --primary-soft: #E7F0F8;
+  --primary-ink: #FFFFFF;
+  --focus-ring: #2B6CB0;
+
+  /* Semantic (Restrained, natural tones) */
+  --success: #166534;
+  --success-soft: #E3F5E9;
+  --warning: #9A4D09;
+  --warning-soft: #FDF1DF;
+  --danger: #B42318;
+  --danger-fill: #C83228;
+  --danger-soft: #FDECEC;
+
+  /* Borders & Soft Elevation */
+  --border: #DFDDD6;
+  --border-strong: #C7C4BA;
+  --shadow-sm: 0 1px 2px rgba(28, 36, 48, 0.05);
+  --shadow-md: 0 8px 20px -6px rgba(28, 36, 48, 0.09);
+  --shadow-lg: 0 20px 32px -12px rgba(28, 36, 48, 0.18);
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Rhythm & Radii (8dp base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* Sizing */
+  --tap: 48px;
+  --sidebar-w: 240px;
+  --sidebar-collapsed-w: 76px;
+  --cart-w: 368px;
+  --header-h: 64px;
+  --bottom-nav-h: 68px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-mid: 220ms;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* 60% Soft Matte Charcoal Canvas (low glare for long shifts) */
+  --bg-canvas: #16181D;
+  --bg-subtle: #252932;
+  --bg-hover: #2E333E;
+  --scrim: rgba(10, 12, 16, 0.72);
+
+  /* 30% Elevated Soft Graphite Surface & Low-Glare Ink (>= 5:1 contrast) */
+  --bg-surface: #1E2128;
+  --text-main: #E6E8EC;
+  --text-muted: #9BA3B2;
+  --text-inverse: #FFFFFF;
+
+  /* 10% Soft Steel-Blue Accent (no neon glare, >= 5.4:1 contrast) */
+  --primary: #3B6EA5;
+  --primary-hover: #497EB8;
+  --primary-text: #8BB8E8;
+  --primary-soft: #233449;
+  --primary-ink: #FFFFFF;
+  --focus-ring: #8BB8E8;
+
+  /* Soft Semantic States */
+  --success: #6EE7A8;
+  --success-soft: #1B3328;
+  --warning: #F5C469;
+  --warning-soft: #362B19;
+  --danger: #F28B82;
+  --danger-fill: #C94A42;
+  --danger-soft: #3A2123;
+
+  --border: #2D323D;
+  --border-strong: #3D4452;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 10px 24px -6px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 24px 36px -12px rgba(0, 0, 0, 0.55);
+}

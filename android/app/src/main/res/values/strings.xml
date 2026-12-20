@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kasir Sumber Rezeki</string>
+    <string name="title_activity_main">Kasir Sumber Rezeki</string>
+    <string name="package_name">com.sumberrezeki.kasir</string>
+    <string name="custom_url_scheme">com.sumberrezeki.kasir</string>
+</resources>

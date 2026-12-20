@@ -1,0 +1,8 @@
+{
+  "appId": "com.sumberrezeki.kasir",
+  "appName": "Kasir Sumber Rezeki",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

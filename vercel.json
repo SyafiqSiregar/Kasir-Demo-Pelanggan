@@ -4,7 +4,6 @@
   "installCommand": "true",
   "buildCommand": "npm run build",
   "outputDirectory": "www",
-  "cleanUrls": true,
   "rewrites": [
     {
       "source": "/(.*)",

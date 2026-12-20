@@ -1,0 +1,7 @@
+android/
+docs/
+test/
+scripts/
+node_modules/
+Index.html
+capacitor.config.json

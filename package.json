@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "build": "node -e \"console.log('Static build ready in www/')\"",
     "test": "node test/core.test.mjs",
     "cap:sync": "npx cap sync android",
     "cap:open": "npx cap open android"
